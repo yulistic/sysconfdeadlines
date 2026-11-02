@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-05T13:31:22Z",
+  "generated": "2026-11-02T14:41:32Z",
   "source": "Scraped from official Call-for-Papers pages",
   "tags": [
     "Architecture",
@@ -405,16 +405,16 @@
       "deadlines": [
         {
           "label": "Abstract",
-          "utc": "2026-12-01T22:59:00Z",
-          "display": "Dec 1, 2026, 17:59 EST"
+          "utc": "2026-12-01T22:59:59Z",
+          "display": "Dec 1, 2026, 14:59 PST"
         },
         {
           "label": "Paper",
-          "utc": "2026-12-08T22:59:00Z",
-          "display": "Dec 8, 2026, 17:59 EST"
+          "utc": "2026-12-08T22:59:59Z",
+          "display": "Dec 8, 2026, 14:59 PST"
         }
       ],
-      "primary_utc": "2026-12-08T22:59:00Z"
+      "primary_utc": "2026-12-08T22:59:59Z"
     },
     {
       "id": "hotos-2027",
