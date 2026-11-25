@@ -11,6 +11,8 @@
 # overwritten with bad data. Edit a fallback if you ever need to pin a value.
 #
 # url_template placeholders:  {yy} = 2-digit year (e.g. 27),  {yyyy} = 4-digit.
+#   It may also be a list of templates, tried in order for each year (useful
+#   when a venue moves its CFP to a new site).
 # timezone (deadline tz):     AoE | UTC-12..UTC+14 | EST | EDT | PST | PDT | PT
 # =============================================================================
 
@@ -70,7 +72,10 @@ venues:
   ATC:
     full_name: ACM SIGOPS Annual Technical Conference
     tags: [OS]
-    url_template: "https://sigops.org/s/conferences/atc/{yyyy}/cfp.html"
+    # Moved to its own site from 2027; the old sigops.org path still serves <= 2026.
+    url_template:
+      - "https://atc.sigops.org/{yyyy}/call-for-papers/"
+      - "https://sigops.org/s/conferences/atc/{yyyy}/cfp.html"
     hotcrp: ["https://atc{yy}.hotcrp.com/deadlines"]
     timezone: AoE
     fallback:

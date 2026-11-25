@@ -134,6 +134,12 @@ DATE_RE = re.compile(
     r"\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
     r"Aug(?:ust)?|Sep(?:t)?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?\s+"
     r"(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b", re.I)
+# Day-first dates ("19 JAN 2027", "1st July 2027"), used by e.g. atc.sigops.org.
+DATE_DMY_RE = re.compile(
+    r"\b(\d{1,2})(?:st|nd|rd|th)?\s+"
+    r"(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|"
+    r"Aug(?:ust)?|Sep(?:t)?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\.?,?\s+"
+    r"(\d{4})\b", re.I)
 TIME_RE = re.compile(r"\b(\d{1,2}):(\d{2})\s*([ap]\.?m\.?)?", re.I)
 TZ_RE = re.compile(
     r"\b(AoE|Anywhere on Earth|Eastern|Pacific|Central|Mountain|"
@@ -162,17 +168,29 @@ def classify_label(text: str):
 
 
 def find_date(text: str):
+    """First date in `text`, month-first ("Jan 19, 2027") or day-first ("19 JAN 2027")."""
+    cands = []
     m = DATE_RE.search(text)
-    if not m:
+    if m:
+        cands.append((m.start(), m.group(1), m.group(2), m.group(3)))
+    m = DATE_DMY_RE.search(text)
+    if m:
+        cands.append((m.start(), m.group(2), m.group(1), m.group(3)))
+    if not cands:
         return None
-    mon = MONTH_NUM.get(m.group(1).lower().rstrip("."))
+    _, mon_s, day_s, year_s = min(cands)
+    mon = MONTH_NUM.get(mon_s.lower().rstrip("."))
     if not mon:
         return None
-    day, year = int(m.group(2)), int(m.group(3))
+    day, year = int(day_s), int(year_s)
     try:
         return dt.date(year, mon, day)
     except ValueError:
         return None
+
+
+def count_dates(text: str) -> int:
+    return len(DATE_RE.findall(text)) + len(DATE_DMY_RE.findall(text))
 
 
 def find_time_tz(context: str, default_tz: str):
@@ -225,6 +243,15 @@ def extract_deadlines(html: str, default_tz: str, today: dt.date):
     #    then fall back to raw text lines for pages without such structure.
     lines = [el.get_text(" ", strip=True)
              for el in soup.find_all(["li", "p", "dd", "dt", "h2", "h3", "h4", "h5", "h6"])]
+    #    Card/row layouts put the date and its label in sibling tags of one <div>
+    #    (atc.sigops.org: <div class="date-row"><span>19 JAN 2027</span>
+    #    <div><strong>Submission deadline</strong>...</div></div>). Use a <div> only
+    #    when it holds exactly one date, so a wrapper around several rows can't pair
+    #    one row's date with another row's label.
+    for el in soup.find_all("div"):
+        txt = el.get_text(" ", strip=True)
+        if len(txt) <= 400 and count_dates(txt) == 1:
+            lines.append(txt)
     lines += soup.get_text("\n").split("\n")
     for line in (ln.strip() for ln in lines):
         if len(line) < 6 or len(line) > 400:
@@ -256,6 +283,13 @@ RANGE_SAME = re.compile(
 RANGE_CROSS = re.compile(
     MONTH_ALT + r"\.?\s+(\d{1,2})(?:st|nd|rd|th)?\s*[–—\-]\s*"
     + MONTH_ALT + r"\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})", re.I)
+# Day-first forms: "28–30 June 2027", "28 June – 1 July 2027".
+DMY_RANGE_SAME = re.compile(
+    r"\b(\d{1,2})(?:st|nd|rd|th)?\s*[–—\-]\s*(\d{1,2})(?:st|nd|rd|th)?\s+"
+    + MONTH_ALT + r"\.?,?\s+(\d{4})", re.I)
+DMY_RANGE_CROSS = re.compile(
+    r"\b(\d{1,2})(?:st|nd|rd|th)?\s+" + MONTH_ALT + r"\.?\s*[–—\-]\s*"
+    r"(\d{1,2})(?:st|nd|rd|th)?\s+" + MONTH_ALT + r"\.?,?\s+(\d{4})", re.I)
 # A run of 2–4 comma-separated capitalised phrases, e.g. "Renton, WA, USA",
 # "Heraklion, Crete, Greece", "Hyatt Hotel, Shatin, Hong Kong".
 LOC_SEQ = re.compile(r"[A-Z][A-Za-z\-']+(?:\s+[A-Z][A-Za-z\-']+)*"
@@ -312,6 +346,24 @@ def _ranges(text, today):
                 continue
             if lo <= sd <= hi:
                 out.append((sd, f"{m.group(1).capitalize()} {int(m.group(2))}-{int(m.group(3))}, {m.group(4)}"))
+    for m in DMY_RANGE_CROSS.finditer(text):
+        mn = MONTH_NUM.get(m.group(2).lower().rstrip("."))
+        if mn:
+            try:
+                sd = dt.date(int(m.group(5)), mn, int(m.group(1)))
+            except ValueError:
+                continue
+            if lo <= sd <= hi:
+                out.append((sd, f"{m.group(2).capitalize()} {int(m.group(1))} - {m.group(4).capitalize()} {int(m.group(3))}, {m.group(5)}"))
+    for m in DMY_RANGE_SAME.finditer(text):
+        mn = MONTH_NUM.get(m.group(3).lower().rstrip("."))
+        if mn:
+            try:
+                sd = dt.date(int(m.group(4)), mn, int(m.group(1)))
+            except ValueError:
+                continue
+            if lo <= sd <= hi:
+                out.append((sd, f"{m.group(3).capitalize()} {int(m.group(1))}-{int(m.group(2))}, {m.group(4)}"))
     return out
 
 
@@ -447,6 +499,8 @@ def parse_hotcrp_deadlines(html, today):
 
 
 def homepage_url(url):
+    if url.endswith("/call-for-papers/"):
+        return url[: -len("call-for-papers/")]
     if url.endswith("/call-for-papers"):
         return url[: -len("/call-for-papers")]
     if url.endswith("/cfp.html"):
@@ -489,19 +543,28 @@ def research_venue(name: str, meta: dict, today: dt.date, log: list, skip_years=
     edition plus any recent previous edition whose deadlines fall within the past
     year. Years in `skip_years` are already frozen (all past) and not re-fetched.
     Empty list if nothing usable is found."""
-    template = meta.get("url_template")
-    if not template:
+    templates = meta.get("url_template")
+    if not templates:
         return []
+    if isinstance(templates, str):
+        templates = [templates]
     cutoff = (today - dt.timedelta(days=365)).isoformat()
     editions = []
     for year in probe_years(today, meta.get("biennial_odd", False)):
         if year in skip_years:                      # already captured & frozen (all past)
             continue
-        url = url_for(template, year)
-        html = fetch(url)
-        if not html:
-            continue
-        deadlines = extract_deadlines(html, meta.get("timezone", "AoE"), today)
+        # A venue may have moved its CFP (e.g. ATC: sigops.org -> atc.sigops.org);
+        # take the first candidate URL that is live and yields deadlines.
+        url = html = None
+        deadlines = []
+        for template in templates:
+            url = url_for(template, year)
+            html = fetch(url)
+            if not html:
+                continue
+            deadlines = extract_deadlines(html, meta.get("timezone", "AoE"), today)
+            if deadlines:
+                break
         if not deadlines:
             continue
 
@@ -759,6 +822,30 @@ def _selftest():
     urls = hotcrp_deadline_urls('Submit at <a href="https://eurosys27-spring.hotcrp.com/">here</a>')
     ok &= urls == ["https://eurosys27-spring.hotcrp.com/deadlines"]
     print(f"  [{'ok ' if urls == ['https://eurosys27-spring.hotcrp.com/deadlines'] else 'FAIL'}] hotcrp-url -> {urls}")
+
+    # 7) atc.sigops.org-style rows: day-first date *before* its label, in sibling tags.
+    row_html = """
+    <div class="date-list">
+      <div class="date-row next"><span class="date-value">19 JAN 2027</span>
+        <div><strong>Submission deadline</strong><small>No extensions · Anywhere on Earth (AOE)</small></div></div>
+      <div class="date-row"><span class="date-value">5 APR 2027</span>
+        <div><strong>Author response due</strong><small>End of day AOE</small></div></div>
+      <div class="date-row"><span class="date-value">27 APR 2027</span>
+        <div><strong>Author notification</strong></div></div>
+      <div class="date-row"><span class="date-value">28 JUN – 1 JUL 2027</span>
+        <div><strong>Conference</strong><small>Rennes, France</small></div></div>
+    </div>"""
+    got = extract_deadlines(row_html, "AoE", dt.date(2026, 11, 25))
+    want = [{"label": "Paper", "datetime": "2027-01-19 23:59:59", "timezone": "AoE"}]
+    ok &= got == want
+    print(f"  [{'ok ' if got == want else 'FAIL'}] dmy-rows -> {got}")
+    gd4, gp4 = extract_conf_info(["<p>28 June – 1 July 2027</p><p>Rennes, France</p>"], dt.date(2026, 11, 25))
+    good4 = (gd4 == "June 28 - July 1, 2027" and gp4 == "Rennes, France")
+    ok &= good4
+    print(f"  [{'ok ' if good4 else 'FAIL'}] conf-info-dmy -> {gd4} | {gp4}")
+    hp = homepage_url("https://atc.sigops.org/2027/call-for-papers/")
+    ok &= hp == "https://atc.sigops.org/2027/"
+    print(f"  [{'ok ' if hp == 'https://atc.sigops.org/2027/' else 'FAIL'}] homepage -> {hp}")
 
     print("selftest:", "PASS" if ok else "FAILED")
     sys.exit(0 if ok else 1)

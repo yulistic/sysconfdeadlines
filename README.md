@@ -68,7 +68,8 @@ can see exactly what each venue resolved to.
 
 Everything lives in **`scripts/conferences.seed.yml`**. To add a venue, give it
 a CFP `url_template` (use `{yy}` for a 2-digit year or `{yyyy}` for 4-digit) and
-a `fallback` used until/unless scraping succeeds:
+a `fallback` used until/unless scraping succeeds. If a venue moves its CFP to a
+new site, `url_template` can be a list of templates tried in order (see ATC):
 
 ```yaml
   MyConf:

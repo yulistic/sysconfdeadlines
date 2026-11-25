@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-02T14:41:32Z",
+  "generated": "2026-11-25T19:42:10Z",
   "source": "Scraped from official Call-for-Papers pages",
   "tags": [
     "Architecture",
@@ -415,6 +415,29 @@
         }
       ],
       "primary_utc": "2026-12-08T22:59:59Z"
+    },
+    {
+      "id": "atc-27",
+      "conf": "ATC",
+      "edition": "'27",
+      "year": 2027,
+      "full_name": "ACM SIGOPS Annual Technical Conference",
+      "tags": [
+        "OS"
+      ],
+      "place": "Rennes, France",
+      "date": "June 28 - July 1, 2027",
+      "link": "https://atc.sigops.org/2027/call-for-papers/",
+      "homepage": "https://atc.sigops.org/2027/",
+      "timezone": "AoE",
+      "deadlines": [
+        {
+          "label": "Paper",
+          "utc": "2027-01-20T11:59:59Z",
+          "display": "Jan 19, 2027, 23:59 AoE"
+        }
+      ],
+      "primary_utc": "2027-01-20T11:59:59Z"
     },
     {
       "id": "hotos-2027",
