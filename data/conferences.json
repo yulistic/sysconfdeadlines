@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-07T18:22:41Z",
+  "generated": "2026-12-15T00:25:27Z",
   "source": "Scraped from official Call-for-Papers pages",
   "tags": [
     "Architecture",
@@ -417,53 +417,6 @@
       "primary_utc": "2026-12-08T22:59:59Z"
     },
     {
-      "id": "atc-27",
-      "conf": "ATC",
-      "edition": "'27",
-      "year": 2027,
-      "full_name": "ACM SIGOPS Annual Technical Conference",
-      "tags": [
-        "OS"
-      ],
-      "place": "Rennes, France",
-      "date": "June 28 - July 1, 2027",
-      "link": "https://atc.sigops.org/2027/call-for-papers/",
-      "homepage": "https://atc.sigops.org/2027/",
-      "timezone": "AoE",
-      "deadlines": [
-        {
-          "label": "Paper",
-          "utc": "2027-01-20T11:59:59Z",
-          "display": "Jan 19, 2027, 23:59 AoE"
-        }
-      ],
-      "primary_utc": "2027-01-20T11:59:59Z"
-    },
-    {
-      "id": "hotos-2027",
-      "conf": "HotOS",
-      "edition": "2027",
-      "year": 2027,
-      "full_name": "ACM SIGOPS Workshop on Hot Topics in Operating Systems",
-      "tags": [
-        "OS",
-        "Workshop"
-      ],
-      "place": "Burghausen, Bavaria, Germany",
-      "date": "May 24-26, 2027",
-      "link": "https://sigops.org/s/conferences/hotos/2027/cfp.html",
-      "homepage": "https://sigops.org/s/conferences/hotos/2027/index.html",
-      "timezone": "AoE",
-      "deadlines": [
-        {
-          "label": "Paper",
-          "utc": "2027-02-02T11:59:59Z",
-          "display": "Feb 1, 2027, 23:59 AoE"
-        }
-      ],
-      "primary_utc": "2027-02-02T11:59:59Z"
-    },
-    {
       "id": "fast-28",
       "conf": "FAST",
       "edition": "'28",
@@ -495,6 +448,30 @@
         }
       ],
       "primary_utc": "2027-09-08T11:59:00Z"
+    },
+    {
+      "id": "hotos-2027",
+      "conf": "HotOS",
+      "edition": "2027",
+      "year": 2027,
+      "full_name": "ACM SIGOPS Workshop on Hot Topics in Operating Systems",
+      "tags": [
+        "OS",
+        "Workshop"
+      ],
+      "place": "Burghausen, Bavaria, Germany",
+      "date": "May 24-26, 2027",
+      "link": "https://sigops.org/s/conferences/hotos/2027/cfp.html",
+      "homepage": "https://sigops.org/s/conferences/hotos/2027/index.html",
+      "timezone": "AoE",
+      "deadlines": [
+        {
+          "label": "Paper",
+          "utc": null,
+          "display": "TBD"
+        }
+      ],
+      "primary_utc": null
     }
   ]
 }
