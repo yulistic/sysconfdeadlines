@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-21T14:09:11Z",
+  "generated": "2026-12-28T15:30:25Z",
   "source": "Scraped from official Call-for-Papers pages",
   "tags": [
     "Architecture",
@@ -431,6 +431,16 @@
       "homepage": "https://atc.sigops.org/2027/",
       "timezone": "AoE",
       "deadlines": [
+        {
+          "label": "Abstract",
+          "utc": "2026-01-13T11:59:59Z",
+          "display": "Jan 12, 2026, 23:59 AoE"
+        },
+        {
+          "label": "Paper",
+          "utc": "2026-01-20T11:59:59Z",
+          "display": "Jan 19, 2026, 23:59 AoE"
+        },
         {
           "label": "Paper",
           "utc": "2027-01-20T11:59:59Z",
